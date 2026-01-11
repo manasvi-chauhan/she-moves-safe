@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SheMovesSafe - Safe Routing AI</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="logo-pulse">🛡️</div>
+            <h1>SheMovesSafe</h1>
+            <p>Navigating you safely.</p>
+        </div>
+    </div>
+
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-logo">🛡️</span>
+            <span class="nav-title">SheMovesSafe</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active">Home</a>
+            <a href="#" id="about-link" class="nav-link">About</a>
+            <a href="#" id="contact-link" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- Sidebar / Floating Panel -->
+        <div class="control-panel">
+            <div class="header">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h1>SheMovesSafe</h1>
+                        <div class="ai-badge" style="display: inline-block; margin-bottom: 8px;">AI Powered</div>
+                    </div>
+                    <button id="theme-toggle" title="Toggle Dark/Light Mode"
+                        style="background:none; border:none; font-size: 1.5em; cursor: pointer;">🌙</button>
+                </div>
+                <p>Find the safest route, not just the fastest.</p>
+            </div>
+
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <span class="icon">🟢</span>
+                    <input type="text" id="start-loc" placeholder="Enter Start Location">
+                    <button id="gps-btn" title="Use Current Location">🎯</button>
+                </div>
+                <div class="connector-line"></div>
+                <div class="input-wrapper">
+                    <span class="icon">📍</span>
+                    <input type="text" id="dest-loc" placeholder="Enter Destination">
+                </div>
+            </div>
+
+            <div class="transport-modes">
+                <label class="mode-option">
+                    <input type="radio" name="transport" value="walking" checked>
+                    <span>🚶 Walk</span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="transport" value="scooter">
+                    <span>🛵 Scooter</span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="transport" value="car">
+                    <span>🚗 Car</span>
+                </label>
+            </div>
+
+            <button id="find-routes-btn" class="primary-btn">Find Safe Routes</button>
+
+            <!-- Loading State -->
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                Analyzing risk factors...
+            </div>
+
+            <!-- Route List will be injected here -->
+            <div id="routes-list" class="routes-container hidden">
+                <!-- Javascript will populate this -->
+            </div>
+
+            <!-- AI Analysis Panel -->
+            <div id="ai-panel" class="ai-panel hidden">
+                <div class="ai-header">
+                    <span class="gemini-icon">✨</span> Gemini Safety Analysis
+                </div>
+                <p id="ai-text">Thinking...</p>
+            </div>
+
+            <button id="sos-btn" class="sos-btn">SOS / HELP</button>
+            <!-- Safety Rating Button -->
+<button id="rate-route-btn" class="rate-btn">
+    🟢 Rate Route Safety
+</button>
+
+
+
+            <div class="sidebar-credit"
+                style="margin-top: 20px; text-align: center; font-size: 0.8em; opacity: 0.7; color: var(--text-muted);">
+                <p>Built with love by TechnoPandas ❤️</p>
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map">
+            <button id="scan-btn" class="map-floating-btn">🛡️ Scan Safe Spots in Area</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>About SheMovesSafe 🛡️</h2>
+            <p class="mission-text">Our mission is to create a safer world for women by providing intelligent, real-time
+                navigation that prioritizes safety over speed.</p>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-icon">🔍</span>
+                    <h3>Smart Analysis</h3>
+                    <p>AI-powered risk assessment of routes based on lighting, crowd density, and historical data.</p>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🚨</span>
+                    <h3>SOS Integration</h3>
+                    <p>Quick access to emergency contacts and authorities with a single tap.</p>
+                </div>
+            </div>
+
+            <div class="team-section">
+                <h3>Built by TechnoPandas 🐼</h3>
+                <p>We are a team of passionate developers dedicated to using technology for social good.</p>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Contact Modal -->
+    <div id="contact-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal contact-close">&times;</span>
+            <h2>Contact Us 📞</h2>
+            <p class="mission-text">We'd love to hear from you! Reach out for support, feedback, or just to say hi.</p>
+
+            <div class="contact-grid" style="display: grid; gap: 20px; text-align: left;">
+                <div class="contact-item"
+                    style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                    <h3>📧 Email</h3>
+                    <p>hello@shemovessafe.com</p>
+                    <p>support@technopandas.org</p>
+                </div>
+
+                <div class="contact-item"
+                    style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                    <h3>🏢 Headquarters</h3>
+                    <p>123 Innovation Drive,<br>Tech Park, Mumbai 400001<br>India</p>
+                </div>
+
+                <div class="contact-item"
+                    style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                    <h3>📱 Socials</h3>
+                    <p>Twitter: @SheMovesSafe</p>
+                    <p>Insta: @TechnoPandas_Official</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOS Modal -->
+    <div id="sos-modal" class="modal hidden">
+        <div class="modal-content sos-content" style="border: 2px solid #ef4444;">
+            <span class="close-modal sos-close">&times;</span>
+            <h2 style="color: #ef4444;">🚨 EMERGENCY SOS 🚨</h2>
+            <p class="mission-text">Choose an action immediately.</p>
+
+            <div class="contact-grid" style="display: grid; gap: 20px; margin-top: 20px;">
+                <a href="tel:100" class="contact-item"
+                    style="background: rgba(239, 68, 68, 0.2); padding: 20px; border-radius: 10px; text-decoration: none; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #ef4444;">
+                    <span style="font-size: 1.5em;">📞</span>
+                    <div style="text-align: left;">
+                        <h3 style="margin: 0; color: #ef4444;">Call Police</h3>
+                        <p style="margin: 0; font-size: 0.9em;">Dial 100 Immediately</p>
+                    </div>
+                </a>
+
+                <button id="whatsapp-share-btn" class="contact-item"
+                    style="background: rgba(34, 197, 94, 0.2); padding: 20px; border-radius: 10px; text-decoration: none; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #22c55e; cursor: pointer; width: 100%;">
+                    <span style="font-size: 1.5em;">💬</span>
+                    <div style="text-align: left;">
+                        <h3 style="margin: 0; color: #22c55e;">Share Live Location</h3>
+                        <p style="margin: 0; font-size: 0.9em;">Send WhatsApp Alert</p>
+                    </div>
+                </button>
+            </div>
+
+            <p id="location-status" style="margin-top: 15px; font-size: 0.8em; color: #aaa; text-align: center;">Waiting
+                for location...</p>
+        </div>
+    </div>
+
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
